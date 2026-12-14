@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas tarefas</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px}
+  form,li{display:flex;gap:8px;align-items:center}
+  input[type=text]{flex:1;padding:8px}
+  ul{list-style:none;padding:0}
+  li{padding:8px 0;border-bottom:1px solid #ddd}
+  li span{flex:1;overflow-wrap:anywhere}
+  li.done span{text-decoration:line-through;color:#888}
+</style>
+</head>
+<body>
+<h1>Minhas tarefas</h1>
+<form id="form">
+  <input type="text" id="title" maxlength="200" placeholder="Nova tarefa" required>
+  <button>Adicionar</button>
+</form>
+<p id="error" role="alert"></p>
+<ul id="list"></ul>
+<script>
+const list = document.querySelector('#list');
+const error = document.querySelector('#error');
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api/tasks' + path, {
+    method,
+    headers: body ? {'Content-Type': 'application/json'} : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = res.status === 204 ? null : await res.json();
+  if (!res.ok) throw new Error(data.error || data.message || 'Erro na API');
+  return data;
+}
+
+async function run(action) {
+  error.textContent = '';
+  try { await action(); await load(); }
+  catch (e) { error.textContent = e.message; }
+}
+
+async function load() {
+  const tasks = await api('');
+  list.replaceChildren(...tasks.map(task => {
+    const li = document.createElement('li');
+    li.className = task.done ? 'done' : '';
+    const check = Object.assign(document.createElement('input'), {type: 'checkbox', checked: task.done});
+    check.onchange = () => run(() => api('/' + task.id, 'PATCH', {done: check.checked}));
+    const text = Object.assign(document.createElement('span'), {textContent: task.title});
+    const del = Object.assign(document.createElement('button'), {textContent: 'Excluir'});
+    del.onclick = () => run(() => api('/' + task.id, 'DELETE'));
+    li.append(check, text, del);
+    return li;
+  }));
+}
+
+document.querySelector('#form').onsubmit = e => {
+  e.preventDefault();
+  const input = document.querySelector('#title');
+  run(async () => { await api('', 'POST', {title: input.value}); input.value = ''; });
+};
+
+run(async () => {});
+</script>
+</body>
+</html>

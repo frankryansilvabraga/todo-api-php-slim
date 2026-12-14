@@ -1,0 +1,20 @@
+{
+    "name": "exemplo/todo-api",
+    "description": "To-do list com API REST em PHP + Slim 4",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.1",
+        "ext-pdo_sqlite": "*",
+        "slim/slim": "^4.12",
+        "slim/psr7": "^1.6"
+    },
+    "autoload": { "psr-4": { "App\\": "src/" } },
+    "scripts": {
+        "start": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S localhost:8080 -t public public/index.php"
+        ],
+        "test": "php tests/repository_test.php"
+    }
+}
