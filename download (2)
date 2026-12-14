@@ -1,4 +1,0 @@
-/vendor/
-/data/*.sqlite
-.env
-*.zip
